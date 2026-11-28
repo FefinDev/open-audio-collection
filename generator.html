@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Audio Collection — Generador</title>
+    <style>
+      :root {
+        --bg-base: #0a0a0c;
+        --bg-card: #16161a;
+        --bg-card-hover: #22222b;
+        --accent: #1ed760;
+        --accent-hover: #1aa34a;
+        --text-main: #ffffff;
+        --text-muted: #9ba1a6;
+        --border-color: #27272a;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-base);
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+        background: radial-gradient(circle at top left, #1e1e24 0%, var(--bg-base) 70%);
+      }
+
+      .app-container {
+        width: 100%;
+        max-width: 900px;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        overflow: hidden;
+      }
+
+      @media (max-width: 768px) {
+        .app-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Panel izquierdo: Formulario */
+      .form-panel {
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        overflow-y: auto;
+        max-height: 85vh;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .header-titles h1 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin-bottom: 4px;
+      }
+
+      .header-titles p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--text-muted);
+        font-weight: 700;
+      }
+
+      input[type="text"], input[type="number"], textarea {
+        background-color: #0f0f13;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: var(--text-main);
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s, background-color 0.2s;
+      }
+
+      input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+        border-color: var(--accent);
+        background-color: #141419;
+      }
+
+      .file-dropzone {
+        border: 2px dashed var(--border-color);
+        border-radius: 10px;
+        padding: 16px;
+        text-align: center;
+        cursor: pointer;
+        background-color: #0f0f13;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .file-dropzone:hover {
+        border-color: var(--accent);
+        background-color: #141419;
+      }
+
+      .file-dropzone input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .file-dropzone span {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+
+      .generate-btn {
+        background-color: var(--accent);
+        color: #000;
+        border: none;
+        border-radius: 500px;
+        padding: 14px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 16px rgba(30, 215, 96, 0.25);
+        margin-top: 8px;
+      }
+
+      .generate-btn:hover {
+        background-color: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(30, 215, 96, 0.35);
+      }
+
+      /* Panel derecho: Previsualización en vivo estilo Spotify */
+      .preview-panel {
+        background-color: #111115;
+        border-left: 1px solid var(--border-color);
+        padding: 40px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .preview-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        font-weight: 700;
+      }
+
+      .preview-card {
+        width: 220px;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+      }
+
+      .preview-img-box {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        background-color: #22222b;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .preview-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .preview-info h3 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .preview-info p {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Formulario de Creación -->
+      <div class="form-panel">
+        <div class="brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          Open Audio Collection
+        </div>
+
+        <div class="header-titles">
+          <h1>Generador .oacoll</h1>
+          <p>Empaqueta tu audio, portada y metadatos en un archivo listo para tu reproductor.</p>
+        </div>
+
+        <div class="section-grid">
+          <div class="form-group">
+            <label>Título de la pista</label>
+            <input type="text" id="title" placeholder="" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>Artista</label>
+            <input type="text" id="artist" placeholder="" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <div class="form-group">
+            <label>Álbum</label>
+            <input type="text" id="album" placeholder="" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>Año</label>
+            <input type="number" id="year" value="2026" />
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <div class="form-group">
+            <label>Archivo de Audio</label>
+            <div class="file-dropzone">
+              <span id="audio-label">Seleccionar MP3/WAV</span>
+              <input type="file" id="audioFile" accept="audio/*" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Imagen de Portada</label>
+            <div class="file-dropzone">
+              <span id="cover-label">Seleccionar JPG/PNG</span>
+              <input type="file" id="coverFile" accept="image/*" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>Letra de la canción (Opcional)</label>
+          <textarea id="lyricsContent" placeholder="Escribe o pega la letra aquí..."></textarea>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">Crear y Descargar .oacoll</button>
+      </div>
+
+      <!-- Panel derecho: Vista Previa -->
+      <div class="preview-panel">
+        <span class="preview-title">Vista Previa</span>
+        <div class="preview-card">
+          <div class="preview-img-box" id="preview-img-container">
+            Sin Portada
+          </div>
+          <div class="preview-info">
+            <h3 id="prev-title">Título de la pista</h3>
+            <p id="prev-artist">Artista</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const titleInput = document.getElementById('title');
+      const artistInput = document.getElementById('artist');
+      const audioInput = document.getElementById('audioFile');
+      const coverInput = document.getElementById('coverFile');
+      
+      const prevTitle = document.getElementById('prev-title');
+      const prevArtist = document.getElementById('prev-artist');
+      const prevImgContainer = document.getElementById('preview-img-container');
+      const audioLabel = document.getElementById('audio-label');
+      const coverLabel = document.getElementById('cover-label');
+
+      // Actualizar vista previa en tiempo real
+      titleInput.addEventListener('input', () => {
+        prevTitle.textContent = titleInput.value.trim() || 'Título de la pista';
+      });
+
+      artistInput.addEventListener('input', () => {
+        prevArtist.textContent = artistInput.value.trim() || 'Artista';
+      });
+
+      audioInput.addEventListener('change', () => {
+        if (audioInput.files.length > 0) {
+          audioLabel.textContent = "✔ " + audioInput.files[0].name.substring(0, 18) + "...";
+        }
+      });
+
+      coverInput.addEventListener('change', () => {
+        if (coverInput.files.length > 0) {
+          const file = coverInput.files[0];
+          coverLabel.textContent = "✔ " + file.name.substring(0, 18) + "...";
+          
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            prevImgContainer.innerHTML = `<img src="${e.target.result}" alt="Portada" />`;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      const fileToDataUrl = (file) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      };
+
+      document.getElementById('generateBtn').addEventListener('click', async () => {
+        const title = titleInput.value.trim();
+        const artist = artistInput.value.trim();
+        const album = document.getElementById('album').value.trim();
+        const year = parseInt(document.getElementById('year').value) || 2026;
+        const lyricsText = document.getElementById('lyricsContent').value.trim();
+
+        if (!title || !artist || audioInput.files.length === 0) {
+          alert('Por favor completa al menos el título, el artista y selecciona un archivo de audio.');
+          return;
+        }
+
+        try {
+          const audioFile = audioInput.files[0];
+          const audioDataUrl = await fileToDataUrl(audioFile);
+
+          let coverDataUrl = '';
+          let coverMime = 'image/jpeg';
+          if (coverInput.files.length > 0) {
+            const coverFile = coverInput.files[0];
+            coverDataUrl = await fileToDataUrl(coverFile);
+            coverMime = coverFile.type;
+          }
+
+          const oacollPackage = {
+            format: "OACOLL",
+            version: "1.0.0",
+            createdAt: new Date().toISOString(),
+            metadata: {
+              id: "oacoll_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
+              title: title,
+              artist: artist,
+              album: album || "Single",
+              year: year,
+              genre: "General",
+              durationSeconds: 0
+            },
+            lyrics: {
+              hasLyrics: lyricsText.length > 0,
+              isSyncedLRC: false,
+              content: lyricsText
+            },
+            assets: {
+              cover: {
+                mimeType: coverMime,
+                dataUrl: coverDataUrl
+              },
+              audio: {
+                mimeType: audioFile.type,
+                dataUrl: audioDataUrl
+              }
+            }
+          };
+
+          const blob = new Blob([JSON.stringify(oacollPackage, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const safeName = `${artist} - ${title}`.replace(/[^a-zA-Z0-9-_ ]/g, '').trim();
+          a.download = `${safeName}.oacoll`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          alert('¡Archivo .oacoll creado y descargado con éxito!');
+        } catch (error) {
+          console.error("Error al empaquetar:", error);
+          alert('Ocurrió un error al procesar los archivos multimedia.');
+        }
+      });
+    </script>
+  </body>
+</html>
